@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Hario Switch — Brew Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2ED;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE8;
+    --border: rgba(0,0,0,0.10);
+    --border-mid: rgba(0,0,0,0.18);
+    --text: #1A1714;
+    --text-secondary: #6B6560;
+    --text-hint: #A09A94;
+    --accent: #2D5A27;
+    --accent-light: #EAF2E8;
+    --accent-text: #1E3D1A;
+    --danger: #8B2A1A;
+    --danger-light: #F7EAE8;
+    --danger-text: #6B1A0E;
+    --amber: #7A4F00;
+    --amber-light: #FFF3DC;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 18px;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Layout ── */
+  .app-shell {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-header {
+    padding: 20px 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .app-logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .app-logo span { color: var(--text); font-weight: 500; }
+
+  .app-content { flex: 1; padding: 16px 20px 100px; }
+
+  /* ── Bottom Nav ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    max-width: 480px;
+    margin: 0 auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .nav-btn {
+    flex: 1;
+    padding: 12px 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-hint);
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.15s;
+  }
+
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn svg { width: 22px; height: 22px; }
+
+  /* ── Cards & Sections ── */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .card-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-hint);
+    margin-bottom: 12px;
+  }
+
+  /* ── Form Elements ── */
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; font-weight: 500; }
+
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .field-row { display: grid; gap: 10px; }
+  .field-row.cols2 { grid-template-columns: 1fr 1fr; }
+  .field-row.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border-mid);
+    background: var(--surface);
+    color: var(--text);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: var(--surface2); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .btn-primary:hover { background: #3A3530; border-color: #3A3530; }
+
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .btn-accent:hover { background: var(--accent-text); border-color: var(--accent-text); }
+
+  .btn-danger {
+    background: var(--danger-light);
+    color: var(--danger);
+    border-color: transparent;
+  }
+
+  .btn-sm { padding: 7px 12px; font-size: 13px; }
+  .btn-xs { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ── Recipe List ── */
+  .recipe-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+
+  .recipe-item-info .recipe-name {
+    font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 3px;
+  }
+
+  .recipe-item-info .recipe-meta {
+    font-size: 12px; color: var(--text-secondary);
+    font-family: var(--mono);
+  }
+
+  .recipe-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* ── Switch Indicator ── */
+  .switch-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px 4px 6px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .switch-pill.open {
+    background: var(--accent-light);
+    color: var(--accent-text);
+  }
+
+  .switch-pill.closed {
+    background: var(--danger-light);
+    color: var(--danger-text);
+  }
+
+  .switch-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+
+  .switch-pill.open .switch-dot { background: var(--accent); }
+  .switch-pill.closed .switch-dot { background: var(--danger); }
+
+  /* Large switch indicator for brew mode */
+  .switch-display {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .switch-display.open {
+    background: var(--accent-light);
+    color: var(--accent-text);
+  }
+
+  .switch-display.closed {
+    background: var(--danger-light);
+    color: var(--danger-text);
+  }
+
+  .switch-display .sw-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+
+  .switch-display.open .sw-dot { background: var(--accent); }
+  .switch-display.closed .sw-dot { background: var(--danger); }
+
+  .switch-display .sw-label {
+    font-size: 14px; font-weight: 600; letter-spacing: 0.03em;
+  }
+
+  .switch-display .sw-sub {
+    font-size: 12px; opacity: 0.7; margin-left: auto;
+    font-family: var(--mono);
+  }
+
+  /* ── Timer ── */
+  .timer-block {
+    text-align: center;
+    padding: 24px 20px 20px;
+    background: var(--text);
+    border-radius: var(--radius-lg);
+    margin-bottom: 14px;
+    color: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .timer-elapsed {
+    font-family: var(--mono);
+    font-size: 72px;
+    font-weight: 300;
+    letter-spacing: -2px;
+    line-height: 1;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .timer-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 20px;
+  }
+
+  .timer-controls {
+    display: flex; gap: 10px; justify-content: center;
+  }
+
+  .timer-btn {
+    padding: 10px 24px;
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    font-family: var(--sans);
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .timer-btn:active { transform: scale(0.96); }
+
+  .timer-btn-start {
+    background: #fff;
+    color: var(--text);
+    min-width: 100px;
+  }
+
+  .timer-btn-reset {
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.8);
+  }
+
+  .timer-btn-reset:hover { background: rgba(255,255,255,0.2); }
+
+  /* Progress bar */
+  .brew-progress-wrap {
+    height: 3px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 3px;
+    margin: 16px 0 0;
+    overflow: hidden;
+  }
+
+  .brew-progress-fill {
+    height: 100%;
+    background: rgba(255,255,255,0.6);
+    border-radius: 3px;
+    transition: width 1s linear;
+  }
+
+  /* ── Metric row ── */
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .metric-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .metric-chip .mc-val {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .metric-chip .mc-label {
+    font-size: 10px;
+    color: var(--text-hint);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
+  /* ── Brew step list ── */
+  .brew-steps { margin-top: 12px; }
+
+  .brew-step {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    transition: all 0.3s;
+    border: 1px solid transparent;
+  }
+
+  .brew-step.upcoming {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .brew-step.active {
+    background: #FFFCF0;
+    border-color: #D4A72C;
+    box-shadow: 0 2px 12px rgba(212,167,44,0.15);
+  }
+
+  .brew-step.done {
+    background: transparent;
+    border-color: transparent;
+    opacity: 0.4;
+  }
+
+  .step-time-badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    min-width: 38px;
+    padding-top: 2px;
+  }
+
+  .brew-step.active .step-time-badge { color: #7A5800; }
+
+  .step-main { flex: 1; min-width: 0; }
+
+  .step-top-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;
+  }
+
+  .step-pour-amount {
+    font-size: 16px; font-weight: 600; color: var(--text);
+  }
+
+  .brew-step.active .step-pour-amount { color: #5A3E00; }
+
+  .step-note-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  .brew-step.active .step-note-text { color: #7A5800; }
+
+  /* ── Step editor rows ── */
+  .step-editor-row {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+
+  .step-editor-grid {
+    display: grid;
+    grid-template-columns: 68px 80px 100px 1fr 28px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .step-editor-grid input,
+  .step-editor-grid select {
+    padding: 7px 8px;
+    font-size: 13px;
+  }
+
+  .step-col-header {
+    display: grid;
+    grid-template-columns: 68px 80px 100px 1fr 28px;
+    gap: 8px;
+    padding: 0 2px;
+    margin-bottom: 6px;
+  }
+
+  .step-col-header span {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-hint);
+  }
+
+  .step-note-field {
+    margin-top: 8px;
+  }
+
+  .step-note-field input {
+    padding: 6px 10px;
+    font-size: 13px;
+    width: 100%;
+    background: var(--surface);
+  }
+
+  .remove-step-btn {
+    background: none; border: none;
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: var(--text-hint);
+    border-radius: 6px;
+    font-size: 18px;
+    line-height: 1;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .remove-step-btn:hover { background: var(--danger-light); color: var(--danger); }
+
+  /* ── Ratio display ── */
+  .ratio-tag {
+    display: inline-flex; align-items: center;
+    background: var(--amber-light);
+    color: var(--amber);
+    border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    padding: 3px 10px;
+    font-family: var(--mono);
+  }
+
+  /* ── Warning ── */
+  .warning-box {
+    background: var(--amber-light);
+    color: var(--amber);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 12px;
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  /* ── Adjust coffee row ── */
+  .adjust-row {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+
+  .adjust-row label { font-size: 12px; color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
+  .adjust-row input { width: 80px; flex-shrink: 0; }
+  .adjust-row .arrow-eq { font-size: 13px; color: var(--text-hint); }
+  .adjust-row .water-result { font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--text); }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-hint);
+  }
+
+  .empty-state svg { opacity: 0.3; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* ── Tabs ── */
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ── Brew back link ── */
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--text-secondary);
+    cursor: pointer; margin-bottom: 16px;
+    background: none; border: none; font-family: var(--sans);
+    padding: 0;
+  }
+
+  .back-link:hover { color: var(--text); }
+
+  /* Audio note */
+  .audio-status {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px;
+    color: var(--text-hint);
+    font-family: var(--mono);
+    margin-left: auto;
+    cursor: pointer;
+  }
+
+  .audio-status.enabled { color: var(--accent); }
+
+  /* ── Responsive tweaks ── */
+  @media (max-width: 380px) {
+    .timer-elapsed { font-size: 60px; }
+    .step-editor-grid { grid-template-columns: 60px 72px 90px 1fr 28px; }
+    .step-col-header { grid-template-columns: 60px 72px 90px 1fr 28px; }
+  }
+
+  /* Pulse animation for active step */
+  @keyframes pulse-border {
+    0%, 100% { border-color: #D4A72C; }
+    50% { border-color: #F0C040; }
+  }
+
+  .brew-step.active { animation: pulse-border 2s ease-in-out infinite; }
+
+  /* Next step countdown */
+  .next-step-info {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .next-countdown {
+    font-family: var(--mono);
+    font-weight: 500;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="app-logo">Hario <span>Switch</span></div>
+    <span id="audio-toggle" class="audio-status enabled" onclick="toggleAudio()" title="Toggle audio cues">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" id="audio-wave1"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" id="audio-wave2"></path>
+      </svg>
+      <span id="audio-label">sound on</span>
+    </span>
+  </header>
+
+  <main class="app-content">
+    <!-- RECIPES TAB -->
+    <div id="tab-recipes" class="tab-pane active">
+      <div id="recipe-list-container"></div>
+      <button class="btn btn-primary" onclick="showNewEditor()">+ New recipe</button>
+    </div>
+
+    <!-- EDITOR TAB -->
+    <div id="tab-editor" class="tab-pane">
+      <div class="card">
+        <div class="card-label">Recipe details</div>
+        <div class="field">
+          <label>Recipe name</label>
+          <input type="text" id="e-name" placeholder="e.g. Morning bloom">
+        </div>
+        <div class="field-row cols3">
+          <div class="field">
+            <label>Coffee (g)</label>
+            <input type="number" id="e-coffee" value="15" min="1" step="0.5" oninput="updateRatio()">
+          </div>
+          <div class="field">
+            <label>Water (ml)</label>
+            <input type="number" id="e-water" value="250" min="1" step="5" oninput="updateRatio()">
+          </div>
+          <div class="field">
+            <label>Ratio</label>
+            <div style="padding-top:6px;"><span class="ratio-tag" id="e-ratio">1:16.7</span></div>
+          </div>
+        </div>
+        <div class="field-row cols2">
+          <div class="field">
+            <label>Water temp (°C)</label>
+            <input type="number" id="e-temp" value="96" min="60" max="100">
+          </div>
+          <div class="field">
+            <label>Grind notes</label>
+            <input type="text" id="e-grind" placeholder="Medium-fine">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Steps</div>
+        <div class="step-col-header">
+          <span>Time</span><span>Water (ml)</span><span>Switch</span><span>Note</span><span></span>
+        </div>
+        <div id="step-rows"></div>
+        <div id="step-warning"></div>
+        <div class="btn-group" style="margin-top:10px;">
+          <button class="btn btn-sm" onclick="addStep('pour')">+ Pour step</button>
+          <button class="btn btn-sm" onclick="addStep('switch')">+ Switch only</button>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="saveRecipe()">Save recipe</button>
+        <button class="btn" onclick="showTab('recipes')">Cancel</button>
+        <button class="btn btn-danger btn-sm" id="delete-btn" style="margin-left:auto;display:none;" onclick="deleteRecipe()">Delete</button>
+      </div>
+    </div>
+
+    <!-- BREW TAB -->
+    <div id="tab-brew" class="tab-pane">
+      <!-- Recipe picker -->
+      <div id="brew-picker">
+        <div class="card-label" style="margin-bottom:12px;">Choose a recipe</div>
+        <div id="brew-pick-list"></div>
+      </div>
+
+      <!-- Active brew session -->
+      <div id="brew-session" style="display:none;">
+        <button class="back-link" onclick="exitBrew()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          All recipes
+        </button>
+
+        <!-- Timer block -->
+        <div class="timer-block">
+          <div class="timer-elapsed" id="brew-timer">0:00</div>
+          <div class="timer-label">elapsed</div>
+          <div class="timer-controls">
+            <button class="timer-btn timer-btn-start" id="brew-start-btn" onclick="toggleBrew()">Start</button>
+            <button class="timer-btn timer-btn-reset" onclick="resetBrew()">Reset</button>
+          </div>
+          <div class="brew-progress-wrap">
+            <div class="brew-progress-fill" id="brew-progress" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Adjust coffee -->
+        <div class="adjust-row">
+          <label>Coffee</label>
+          <input type="number" id="brew-coffee-adj" value="15" min="1" step="0.5" oninput="recalcBrew()">
+          <span class="arrow-eq">g → </span>
+          <span class="water-result" id="brew-water-result">250 ml</span>
+          <span class="ratio-tag" id="brew-ratio-tag">1:16.7</span>
+        </div>
+
+        <!-- Switch display -->
+        <div class="switch-display closed" id="brew-switch-display">
+          <div class="sw-dot"></div>
+          <div class="sw-label" id="brew-switch-label">Switch closed</div>
+          <div class="sw-sub" id="brew-switch-sub"></div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metric-row" style="margin-top:10px;">
+          <div class="metric-chip">
+            <div class="mc-val" id="brew-coffee-val">15g</div>
+            <div class="mc-label">Coffee</div>
+          </div>
+          <div class="metric-chip">
+            <div class="mc-val" id="brew-water-val">250ml</div>
+            <div class="mc-label">Water</div>
+          </div>
+          <div class="metric-chip">
+            <div class="mc-val" id="brew-temp-val">96°C</div>
+            <div class="mc-label">Temp</div>
+          </div>
+        </div>
+
+        <!-- Next step info -->
+        <div class="next-step-info" id="next-step-info" style="display:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Next step in <span class="next-countdown" id="next-countdown">—</span>
+        </div>
+
+        <!-- Step list -->
+        <div class="brew-steps" id="brew-steps-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-recipes" onclick="showTab('recipes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+      Recipes
+    </button>
+    <button class="nav-btn" id="nav-editor" onclick="showEditorTab()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+      </svg>
+      Editor
+    </button>
+    <button class="nav-btn" id="nav-brew" onclick="showTab('brew')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>
+      </svg>
+      Brew
+    </button>
+  </nav>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────
+let recipes = [];
+let editingId = null;
+let steps = [];
+let brewInterval = null;
+let brewElapsed = 0;
+let brewRunning = false;
+let brewRecipe = null;
+let brewCoffee = 15;
+let audioEnabled = true;
+let triggeredSteps = new Set();
+
+// ── Audio ──────────────────────────────────────────────────────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playBeep(type) {
+  if (!audioEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    if (type === 'step') {
+      // Two-tone chime
+      [0, 0.15].forEach((delay, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.value = i === 0 ? 880 : 1108;
+        gain.gain.setValueAtTime(0, ctx.currentTime + delay);
+        gain.gain.linearRampToValueAtTime(0.25, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.5);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + 0.5);
+      });
+    } else if (type === 'done') {
+      // Descending three-tone finish
+      [0, 0.18, 0.36].forEach((delay, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.value = [1108, 880, 660][i];
+        gain.gain.setValueAtTime(0, ctx.currentTime + delay);
+        gain.gain.linearRampToValueAtTime(0.2, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.6);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + 0.6);
+      });
+    } else if (type === 'start') {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = 660;
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.3);
+    }
+  } catch (e) {}
+}
+
+function toggleAudio() {
+  audioEnabled = !audioEnabled;
+  document.getElementById('audio-toggle').className = 'audio-status' + (audioEnabled ? ' enabled' : '');
+  document.getElementById('audio-label').textContent = audioEnabled ? 'sound on' : 'sound off';
+  const w1 = document.getElementById('audio-wave1');
+  const w2 = document.getElementById('audio-wave2');
+  w1.style.display = audioEnabled ? '' : 'none';
+  w2.style.display = audioEnabled ? '' : 'none';
+}
+
+// ── Storage ────────────────────────────────────────────────────────────
+function loadRecipes() {
+  try { recipes = JSON.parse(localStorage.getItem('hario_recipes_v2') || '[]'); } catch { recipes = []; }
+  if (!recipes.length) loadDefaultRecipe();
+}
+
+function saveRecipes() {
+  try { localStorage.setItem('hario_recipes_v2', JSON.stringify(recipes)); } catch {}
+}
+
+function loadDefaultRecipe() {
+  recipes = [{
+    id: uid(),
+    name: 'Hario Switch Classic',
+    coffee: 15,
+    water: 250,
+    temp: 96,
+    grind: 'Medium-fine',
+    steps: [
+      { id: uid(), time: '0:00', water: 150, switchPos: 'open', note: 'Bloom — saturate grounds evenly' },
+      { id: uid(), time: '1:00', water: 0,   switchPos: 'closed', note: 'Close switch to steep' },
+      { id: uid(), time: '1:00', water: 100, switchPos: 'closed', note: 'Second pour' },
+      { id: uid(), time: '2:00', water: 0,   switchPos: 'open', note: 'Open switch to drain' },
+    ]
+  }];
+}
+
+// ── Utilities ──────────────────────────────────────────────────────────
+function uid() { return Math.random().toString(36).slice(2, 9); }
+
+function parseTime(s) {
+  if (!s) return 0;
+  const parts = String(s).split(':');
+  if (parts.length === 2) return parseInt(parts[0] || 0) * 60 + parseInt(parts[1] || 0);
+  return parseInt(s) || 0;
+}
+
+function fmtTime(secs) {
+  const m = Math.floor(secs / 60), s = secs % 60;
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+function getRatio(coffee, water) {
+  return coffee > 0 ? '1:' + (water / coffee).toFixed(1) : '—';
+}
+
+// ── Tab navigation ─────────────────────────────────────────────────────
+function showTab(name) {
+  ['recipes','editor','brew'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === name);
+    document.getElementById('nav-' + t).classList.toggle('active', t === name);
+  });
+  if (name === 'recipes') renderRecipeList();
+  if (name === 'brew') {
+    document.getElementById('brew-picker').style.display = '';
+    document.getElementById('brew-session').style.display = 'none';
+    renderBrewPicker();
+  }
+}
+
+function showEditorTab() {
+  showTab('editor');
+}
+
+// ── Recipe list ────────────────────────────────────────────────────────
+function renderRecipeList() {
+  const el = document.getElementById('recipe-list-container');
+  if (!recipes.length) {
+    el.innerHTML = `<div class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <p>No recipes yet.<br>Create one to get started.</p>
+    </div>`;
+    return;
+  }
+  el.innerHTML = recipes.map(r => `
+    <div class="recipe-item">
+      <div class="recipe-item-info">
+        <div class="recipe-name">${esc(r.name || 'Untitled')}</div>
+        <div class="recipe-meta">${r.coffee}g · ${r.water}ml · ${r.temp}°C · ${getRatio(r.coffee, r.water)}</div>
+      </div>
+      <div class="recipe-item-actions">
+        <button class="btn btn-sm" onclick="editRecipe('${r.id}')">Edit</button>
+        <button class="btn btn-accent btn-sm" onclick="startBrew('${r.id}')">Brew</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Editor ─────────────────────────────────────────────────────────────
+function showNewEditor() {
+  editingId = null;
+  steps = [{ id: uid(), time: '0:00', water: 150, switchPos: 'open', note: 'Bloom pour' }];
+  document.getElementById('e-name').value = '';
+  document.getElementById('e-coffee').value = 15;
+  document.getElementById('e-water').value = 250;
+  document.getElementById('e-temp').value = 96;
+  document.getElementById('e-grind').value = '';
+  document.getElementById('delete-btn').style.display = 'none';
+  updateRatio();
+  renderSteps();
+  showTab('editor');
+}
+
+function editRecipe(id) {
+  const r = recipes.find(x => x.id === id);
+  if (!r) return;
+  editingId = id;
+  steps = r.steps.map(s => ({ ...s }));
+  document.getElementById('e-name').value = r.name || '';
+  document.getElementById('e-coffee').value = r.coffee;
+  document.getElementById('e-water').value = r.water;
+  document.getElementById('e-temp').value = r.temp;
+  document.getElementById('e-grind').value = r.grind || '';
+  document.getElementById('delete-btn').style.display = '';
+  updateRatio();
+  renderSteps();
+  showTab('editor');
+}
+
+function deleteRecipe() {
+  if (!editingId || !confirm('Delete this recipe?')) return;
+  recipes = recipes.filter(x => x.id !== editingId);
+  saveRecipes();
+  showTab('recipes');
+}
+
+function updateRatio() {
+  const c = parseFloat(document.getElementById('e-coffee').value) || 0;
+  const w = parseFloat(document.getElementById('e-water').value) || 0;
+  document.getElementById('e-ratio').textContent = getRatio(c, w);
+  validateSteps();
+}
+
+function addStep(type) {
+  const lastSec = steps.length ? Math.max(...steps.map(s => parseTime(s.time))) + 60 : 0;
+  steps.push({
+    id: uid(),
+    time: fmtTime(lastSec),
+    water: type === 'switch' ? 0 : 50,
+    switchPos: 'closed',
+    note: ''
+  });
+  renderSteps();
+}
+
+function removeStep(id) {
+  steps = steps.filter(s => s.id !== id);
+  renderSteps();
+}
+
+function updateStep(id, field, val) {
+  const s = steps.find(x => x.id === id);
+  if (!s) return;
+  if (field === 'water') s.water = parseFloat(val) || 0;
+  else s[field] = val;
+  validateSteps();
+}
+
+function renderSteps() {
+  const el = document.getElementById('step-rows');
+  el.innerHTML = steps.map(s => `
+    <div class="step-editor-row" data-id="${s.id}">
+      <div class="step-editor-grid">
+        <input type="text" value="${esc(s.time)}" placeholder="0:00"
+          onchange="updateStep('${s.id}','time',this.value)">
+        <input type="number" value="${s.water}" min="0" step="5"
+          onchange="updateStep('${s.id}','water',this.value)">
+        <select onchange="updateStep('${s.id}','switchPos',this.value)">
+          <option value="open" ${s.switchPos === 'open' ? 'selected' : ''}>Open</option>
+          <option value="closed" ${s.switchPos === 'closed' ? 'selected' : ''}>Closed</option>
+        </select>
+        <input type="text" value="${esc(s.note)}" placeholder="Note…"
+          onchange="updateStep('${s.id}','note',this.value)">
+        <button class="remove-step-btn" onclick="removeStep('${s.id}')">×</button>
+      </div>
+    </div>
+  `).join('');
+  validateSteps();
+}
+
+function validateSteps() {
+  const totalPour = steps.reduce((a, s) => a + (s.water || 0), 0);
+  const targetWater = parseFloat(document.getElementById('e-water').value) || 0;
+  const warn = document.getElementById('step-warning');
+  if (totalPour > 0 && Math.abs(totalPour - targetWater) > 0.5) {
+    warn.innerHTML = `<div class="warning-box">Steps total ${totalPour}ml but recipe target is ${targetWater}ml.</div>`;
+  } else {
+    warn.innerHTML = '';
+  }
+}
+
+function saveRecipe() {
+  const name = document.getElementById('e-name').value.trim() || 'Untitled';
+  const coffee = parseFloat(document.getElementById('e-coffee').value) || 15;
+  const water = parseFloat(document.getElementById('e-water').value) || 250;
+  const temp = parseFloat(document.getElementById('e-temp').value) || 96;
+  const grind = document.getElementById('e-grind').value.trim();
+  const recipe = { id: editingId || uid(), name, coffee, water, temp, grind, steps: steps.map(s => ({...s})) };
+  if (editingId) {
+    recipes = recipes.map(r => r.id === editingId ? recipe : r);
+  } else {
+    recipes.push(recipe);
+  }
+  saveRecipes();
+  showTab('recipes');
+}
+
+// ── Brew session ───────────────────────────────────────────────────────
+function renderBrewPicker() {
+  const el = document.getElementById('brew-pick-list');
+  if (!recipes.length) {
+    el.innerHTML = '<div class="empty-state"><p>No recipes yet. Create one first.</p></div>';
+    return;
+  }
+  el.innerHTML = recipes.map(r => `
+    <div class="recipe-item">
+      <div class="recipe-item-info">
+        <div class="recipe-name">${esc(r.name || 'Untitled')}</div>
+        <div class="recipe-meta">${r.coffee}g · ${r.water}ml · ${r.temp}°C</div>
+      </div>
+      <button class="btn btn-accent btn-sm" onclick="startBrew('${r.id}')">Brew</button>
+    </div>
+  `).join('');
+}
+
+function startBrew(id) {
+  brewRecipe = recipes.find(r => r.id === id);
+  if (!brewRecipe) return;
+  brewCoffee = brewRecipe.coffee;
+  document.getElementById('brew-coffee-adj').value = brewCoffee;
+  document.getElementById('brew-temp-val').textContent = brewRecipe.temp + '°C';
+  document.getElementById('brew-ratio-tag').textContent = getRatio(brewRecipe.coffee, brewRecipe.water);
+  recalcBrew();
+  resetBrew();
+  document.getElementById('brew-picker').style.display = 'none';
+  document.getElementById('brew-session').style.display = '';
+  showTab('brew');
+}
+
+function recalcBrew() {
+  if (!brewRecipe) return;
+  brewCoffee = parseFloat(document.getElementById('brew-coffee-adj').value) || brewRecipe.coffee;
+  const ratio = brewCoffee / brewRecipe.coffee;
+  const adjWater = Math.round(brewRecipe.water * ratio);
+  document.getElementById('brew-water-result').textContent = adjWater + ' ml';
+  document.getElementById('brew-coffee-val').textContent = brewCoffee + 'g';
+  document.getElementById('brew-water-val').textContent = adjWater + 'ml';
+  document.getElementById('brew-ratio-tag').textContent = getRatio(brewCoffee, adjWater);
+  renderBrewSteps();
+}
+
+function toggleBrew() {
+  // Resume AudioContext if suspended (mobile requires user gesture)
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  const btn = document.getElementById('brew-start-btn');
+  if (brewRunning) {
+    clearInterval(brewInterval);
+    brewRunning = false;
+    btn.textContent = 'Resume';
+  } else {
+    if (brewElapsed === 0) playBeep('start');
+    brewRunning = true;
+    btn.textContent = 'Pause';
+    brewInterval = setInterval(() => {
+      brewElapsed++;
+      updateBrewUI();
+    }, 1000);
+  }
+}
+
+function resetBrew() {
+  clearInterval(brewInterval);
+  brewRunning = false;
+  brewElapsed = 0;
+  triggeredSteps = new Set();
+  document.getElementById('brew-start-btn').textContent = 'Start';
+  updateBrewUI();
+}
+
+function exitBrew() {
+  resetBrew();
+  document.getElementById('brew-session').style.display = 'none';
+  document.getElementById('brew-picker').style.display = '';
+  brewRecipe = null;
+}
+
+function updateBrewUI() {
+  document.getElementById('brew-timer').textContent = fmtTime(brewElapsed);
+
+  if (!brewRecipe) return;
+  const ratio = brewCoffee / brewRecipe.coffee;
+  const sortedSteps = [...brewRecipe.steps].sort((a, b) => parseTime(a.time) - parseTime(b.time));
+  const lastStepSec = sortedSteps.length ? parseTime(sortedSteps[sortedSteps.length - 1].time) + 90 : 90;
+
+  // Progress
+  const pct = Math.min(100, (brewElapsed / lastStepSec) * 100);
+  document.getElementById('brew-progress').style.width = pct + '%';
+
+  // Current switch state
+  let currentSwitch = 'closed';
+  for (const s of sortedSteps) {
+    if (parseTime(s.time) <= brewElapsed) currentSwitch = s.switchPos;
+  }
+
+  const swDisp = document.getElementById('brew-switch-display');
+  swDisp.className = 'switch-display ' + currentSwitch;
+  document.getElementById('brew-switch-label').textContent = 'Switch ' + currentSwitch;
+
+  // Check for step triggers
+  for (const s of brewRecipe.steps) {
+    const tSec = parseTime(s.time);
+    const key = s.id + '_' + tSec;
+    if (tSec === brewElapsed && !triggeredSteps.has(key)) {
+      triggeredSteps.add(key);
+      playBeep('step');
+    }
+  }
+
+  // Done check
+  if (brewElapsed === lastStepSec && !triggeredSteps.has('__done__')) {
+    triggeredSteps.add('__done__');
+    playBeep('done');
+  }
+
+  // Next step countdown
+  const nextStep = sortedSteps.find(s => parseTime(s.time) > brewElapsed);
+  const nextInfo = document.getElementById('next-step-info');
+  const nextCountdown = document.getElementById('next-countdown');
+  if (nextStep && brewRunning) {
+    const secsUntil = parseTime(nextStep.time) - brewElapsed;
+    nextInfo.style.display = 'flex';
+    nextCountdown.textContent = fmtTime(secsUntil);
+  } else {
+    nextInfo.style.display = 'none';
+  }
+
+  renderBrewSteps();
+}
+
+function renderBrewSteps() {
+  if (!brewRecipe) return;
+  const ratio = brewCoffee / brewRecipe.coffee;
+  const el = document.getElementById('brew-steps-list');
+  const sorted = [...brewRecipe.steps].sort((a, b) => parseTime(a.time) - parseTime(b.time));
+
+  el.innerHTML = sorted.map((s, i) => {
+    const tSec = parseTime(s.time);
+    const adjWater = s.water > 0 ? Math.round(s.water * ratio) : 0;
+    const isDone = brewElapsed > tSec;
+    const isActive = brewElapsed >= tSec && (i === sorted.length - 1 || brewElapsed < parseTime(sorted[i + 1].time) || tSec === parseTime(sorted[i + 1]?.time));
+    const cls = isDone && !isActive ? 'brew-step done' : isActive ? 'brew-step active' : 'brew-step upcoming';
+
+    const pourLine = adjWater > 0
+      ? `<span class="step-pour-amount">Pour ${adjWater}ml</span>`
+      : `<span style="font-size:13px;color:var(--text-secondary);">No pour</span>`;
+
+    const switchPill = `<span class="switch-pill ${s.switchPos}"><span class="switch-dot"></span>${s.switchPos}</span>`;
+    const noteLine = s.note ? `<div class="step-note-text">${esc(s.note)}</div>` : '';
+
+    return `<div class="${cls}">
+      <div class="step-time-badge">${s.time}</div>
+      <div class="step-main">
+        <div class="step-top-row">${pourLine}${switchPill}</div>
+        ${noteLine}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Init ───────────────────────────────────────────────────────────────
+loadRecipes();
+renderRecipeList();
+</script>
+</body>
+</html>
