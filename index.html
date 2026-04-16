@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -924,13 +925,13 @@ function getRatio(coffee, water) {
 }
 
 // ── Tab navigation ─────────────────────────────────────────────────────
-function showTab(name) {
+function showTab(name, skipBrewReset) {
   ['recipes','editor','brew'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('active', t === name);
     document.getElementById('nav-' + t).classList.toggle('active', t === name);
   });
   if (name === 'recipes') renderRecipeList();
-  if (name === 'brew') {
+  if (name === 'brew' && !skipBrewReset) {
     document.getElementById('brew-picker').style.display = '';
     document.getElementById('brew-session').style.display = 'none';
     renderBrewPicker();
@@ -1115,9 +1116,9 @@ function startBrew(id) {
   document.getElementById('brew-ratio-tag').textContent = getRatio(brewRecipe.coffee, brewRecipe.water);
   recalcBrew();
   resetBrew();
+  showTab('brew', true);
   document.getElementById('brew-picker').style.display = 'none';
   document.getElementById('brew-session').style.display = '';
-  showTab('brew');
 }
 
 function recalcBrew() {
